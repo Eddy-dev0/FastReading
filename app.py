@@ -14,13 +14,15 @@ from tkinterdnd2 import DND_FILES, TkinterDnD
 
 SUPPORTED_EXTENSIONS = {".txt", ".pdf"}
 MAX_PDF_IMAGE_WIDTH = 760
-RSVP_TEXT = """Import text in the FastReading Import tab to read it here with RSVP."""
+RSVP_TEXT = """Import text in the RSVP Reading Import tab to read it here with RSVP."""
 RSVP_WPM_PRESETS = list(range(100, 1001, 50))
 DEFAULT_RSVP_WPM = 300
 RSVP_GUIDE_OFFSET_X_PX = 0
 RSVP_WORD_OFFSET_X_PX = 0
 RSVP_WORD_OFFSET_Y_PX = 0
-RSVP_BASE_FONT_SIZE = 58
+DEFAULT_RSVP_TEXT_SIZE = 58
+MIN_RSVP_TEXT_SIZE = 24
+MAX_RSVP_TEXT_SIZE = 96
 RSVP_BASE_GUIDE_HALF_GAP_PX = 30
 RSVP_BASE_GUIDE_HALF_HEIGHT_PX = 92
 RSVP_SENTENCE_PAUSE_DURATIONS_MS = {
@@ -63,12 +65,12 @@ class DocumentPart:
     content: str | bytes | ImageTk.PhotoImage
 
 
-class FastReadingApp:
+class RSVPReadingApp:
     """Small desktop UI that accepts .txt and .pdf files via drag and drop."""
 
     def __init__(self, root: TkinterDnD.Tk) -> None:
         self.root = root
-        self.root.title("FastReading")
+        self.root.title("RSVP Reading")
         self.root.geometry("1100x760")
         self.root.minsize(900, 620)
 
@@ -85,6 +87,7 @@ class FastReadingApp:
         self.rsvp_sentence_pause_mode = tk.StringVar(value=RSVP_MANUAL_SENTENCE_PAUSE)
         self.rsvp_image_pause_mode = tk.StringVar(value="5 seconds")
         self.rsvp_wpm = tk.IntVar(value=DEFAULT_RSVP_WPM)
+        self.rsvp_text_size = tk.IntVar(value=DEFAULT_RSVP_TEXT_SIZE)
         self.rsvp_long_word_min_length = tk.IntVar(value=DEFAULT_LONG_WORD_MIN_LENGTH)
         self.rsvp_long_word_wpm_percent = tk.IntVar(value=DEFAULT_LONG_WORD_WPM_PERCENT)
         self.rsvp_long_word_wpm_label = tk.StringVar(value=self.format_long_word_wpm_label())
@@ -123,7 +126,7 @@ class FastReadingApp:
     def _build_layout(self) -> None:
         self.is_rsvp_fullscreen = False
         self.rsvp_fullscreen_frame: tk.Frame | None = None
-        self.rsvp_windowed_widgets: tuple[tk.Canvas, tk.Label, tk.Scale] | None = None
+        self.rsvp_windowed_widgets: tuple[tk.Canvas, tk.Label, tk.Scale, tk.Scale] | None = None
         self.rsvp_fullscreen_visual_offset: tuple[float, float] | None = None
 
         notebook = ttk.Notebook(self.root)
@@ -141,7 +144,7 @@ class FastReadingApp:
         rsvp_tab = tk.Frame(notebook, bg="black")
         questions_tab = ttk.Frame(notebook, padding=24)
         settings_tab = ttk.Frame(notebook, padding=28)
-        notebook.add(main_frame, text="FastReading Import")
+        notebook.add(main_frame, text="RSVP Reading Import")
         notebook.add(rsvp_tab, text="RSVP")
         notebook.add(questions_tab, text="Questions")
         notebook.add(settings_tab, text="Settings")
@@ -651,6 +654,7 @@ class FastReadingApp:
         self.rsvp_canvas = tk.Canvas(parent, bg="black", highlightthickness=0, bd=0)
         self.rsvp_canvas.grid(row=0, column=0, sticky="nsew")
         self.rsvp_canvas.bind("<Configure>", self.draw_rsvp_view)
+        self.rsvp_text_size_slider = self.create_rsvp_text_size_slider(parent)
 
         control_bar = tk.Frame(parent, bg="black")
         control_bar.grid(row=1, column=0, sticky="ew", padx=24, pady=(0, 16))
@@ -696,6 +700,31 @@ class FastReadingApp:
         self.rsvp_progress_bar.grid(row=2, column=0, sticky="ew", padx=38, pady=(0, 22))
         self.show_rsvp_progress_bar()
 
+    def create_rsvp_text_size_slider(self, parent: tk.Misc) -> tk.Scale:
+        """Create the paused-only text-size control for an RSVP view."""
+        slider = tk.Scale(
+            parent,
+            from_=MIN_RSVP_TEXT_SIZE,
+            to=MAX_RSVP_TEXT_SIZE,
+            orient="horizontal",
+            variable=self.rsvp_text_size,
+            command=self.handle_rsvp_text_size_changed,
+            label="Text size",
+            showvalue=False,
+            bg="black",
+            fg="#88E788",
+            troughcolor="#3a3a3a",
+            activebackground="#88E788",
+            highlightthickness=0,
+            bd=0,
+            sliderlength=24,
+            width=16,
+            length=190,
+            relief="flat",
+        )
+        slider.place(x=24, y=16)
+        return slider
+
     def is_rsvp_tab_active(self) -> bool:
         return self.notebook.tab(self.notebook.select(), "text") == "RSVP"
 
@@ -716,7 +745,12 @@ class FastReadingApp:
             return "break"
 
         self.rsvp_fullscreen_visual_offset = self.get_rsvp_windowed_visual_offset()
-        self.rsvp_windowed_widgets = (self.rsvp_canvas, self.rsvp_wpm_label, self.rsvp_progress_bar)
+        self.rsvp_windowed_widgets = (
+            self.rsvp_canvas,
+            self.rsvp_wpm_label,
+            self.rsvp_progress_bar,
+            self.rsvp_text_size_slider,
+        )
         self.notebook.pack_forget()
         self.root.attributes("-fullscreen", True)
 
@@ -727,6 +761,7 @@ class FastReadingApp:
         self.rsvp_canvas = tk.Canvas(fullscreen_frame, bg="black", highlightthickness=0, bd=0)
         self.rsvp_canvas.place(x=0, y=0, relwidth=1, relheight=1)
         self.rsvp_canvas.bind("<Configure>", self.draw_rsvp_view)
+        self.rsvp_text_size_slider = self.create_rsvp_text_size_slider(fullscreen_frame)
 
         fullscreen_controls = tk.Frame(fullscreen_frame, bg="black")
         fullscreen_controls.place(relx=1, rely=1, anchor="se", x=-56, y=-46)
@@ -760,6 +795,8 @@ class FastReadingApp:
         )
         if self.rsvp_is_paused.get():
             self.rsvp_progress_bar.place(relx=0.5, rely=1, anchor="s", relwidth=1, width=-76, y=-22)
+        else:
+            self.rsvp_text_size_slider.place_forget()
 
         self.is_rsvp_fullscreen = True
         self.draw_rsvp_view()
@@ -773,7 +810,12 @@ class FastReadingApp:
             self.rsvp_fullscreen_frame.destroy()
             self.rsvp_fullscreen_frame = None
         if self.rsvp_windowed_widgets is not None:
-            self.rsvp_canvas, self.rsvp_wpm_label, self.rsvp_progress_bar = self.rsvp_windowed_widgets
+            (
+                self.rsvp_canvas,
+                self.rsvp_wpm_label,
+                self.rsvp_progress_bar,
+                self.rsvp_text_size_slider,
+            ) = self.rsvp_windowed_widgets
             self.rsvp_windowed_widgets = None
 
         self.rsvp_fullscreen_visual_offset = None
@@ -844,7 +886,7 @@ class FastReadingApp:
         canvas_width: int,
         scale: float,
     ) -> int:
-        base_size = round(RSVP_BASE_FONT_SIZE * scale)
+        base_size = round(self.rsvp_text_size.get() * scale)
         if self.get_rsvp_letter_count(word) <= DEFAULT_LONG_WORD_MIN_LENGTH and len(word) < 14:
             return base_size
 
@@ -987,6 +1029,10 @@ class FastReadingApp:
         self.set_rsvp_wpm(self.rsvp_wpm.get() + amount)
         return "break"
 
+    def handle_rsvp_text_size_changed(self, value: str) -> None:
+        self.rsvp_text_size.set(round(float(value)))
+        self.draw_rsvp_view()
+
     def set_rsvp_wpm(self, value: int) -> None:
         minimum = RSVP_WPM_PRESETS[0]
         maximum = RSVP_WPM_PRESETS[-1]
@@ -1027,14 +1073,17 @@ class FastReadingApp:
         self.rsvp_progress.set(self.rsvp_word_index)
         if self.is_rsvp_fullscreen:
             self.rsvp_progress_bar.place(relx=0.5, rely=1, anchor="s", relwidth=1, width=-76, y=-22)
+            self.rsvp_text_size_slider.place(x=24, y=16)
         else:
             self.rsvp_progress_bar.grid()
+            self.rsvp_text_size_slider.place(x=24, y=16)
 
     def hide_rsvp_progress_bar(self) -> None:
         if self.is_rsvp_fullscreen:
             self.rsvp_progress_bar.place_forget()
         else:
             self.rsvp_progress_bar.grid_remove()
+        self.rsvp_text_size_slider.place_forget()
 
     def seek_rsvp_word(self, value: str) -> None:
         if not self.rsvp_is_paused.get():
@@ -1388,7 +1437,7 @@ class FastReadingApp:
 
 def main() -> None:
     root = TkinterDnD.Tk()
-    FastReadingApp(root)
+    RSVPReadingApp(root)
     root.mainloop()
 
 
