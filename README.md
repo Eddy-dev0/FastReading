@@ -1,10 +1,10 @@
-# FastReading
+# RSVP Reading
 
-FastReading is a small desktop app for importing `.txt` and `.pdf` files, reviewing the extracted text, and reading it with RSVP. The app is built with Tkinter and supports drag and drop, manual file selection, inline PDF images, text highlighting, RSVP playback, and embedded multiple-choice questions.
+RSVP Reading is a small desktop app for importing `.txt` and `.pdf` files, reviewing the extracted text, and reading it with RSVP. The app is built with Tkinter and supports drag and drop, manual file selection, inline PDF images, text highlighting, RSVP playback, and embedded multiple-choice questions.
 
 ## What RSVP means
 
-RSVP stands for **Rapid Serial Visual Presentation**. Instead of showing a full paragraph, RSVP displays one word at a time at a fixed point on the screen. FastReading highlights the word's pivot character in red so your eyes can stay near the same position while the words change. This can reduce eye movement and help you practice faster reading, while the pause settings still let you slow down at sentence endings, images, long words, or numbers.
+RSVP stands for **Rapid Serial Visual Presentation**. Instead of showing a full paragraph, RSVP displays one word at a time at a fixed point on the screen. RSVP Reading highlights the word's pivot character in red so your eyes can stay near the same position while the words change. This can reduce eye movement and help you practice faster reading, while the pause settings still let you slow down at sentence endings, images, long words, or numbers.
 
 ## Installation
 
@@ -30,9 +30,9 @@ python app.py
 4. Recognized text appears in the **Inserted Text** box in protected view mode.
 5. Click **EDIT** to edit the text. The **Mark** button and color picker appear next to it.
 6. Choose a highlight color, select text, and click **Mark** to highlight only letters. Spaces, numbers, punctuation, line gaps, and other non-letter characters stay unmarked, so no large color blocks appear between words or lines. Select an already highlighted area and click **Mark** again to remove that highlight.
-7. Use the top tabs to switch between **FastReading Import**, **RSVP**, **Questions**, and **Settings**.
+7. Use the top tabs to switch between **RSVP Reading Import**, **RSVP**, **Questions**, and **Settings**.
 8. Open the **RSVP** tab to read the current imported text one word at a time on a black background. The red character is the pivot character; for words with an even number of letters, the pivot is rounded down to the left middle letter.
-9. Press **Space** to play or pause RSVP playback. When playback is paused, use the green seek bar to scrub through the current text.
+9. Press **Space** to play or pause RSVP playback. When playback is paused, use the green seek bar to scrub through the current text and the top-left **Text size** slider to adjust the displayed word size.
 10. Change the RSVP speed only with the keyboard:
     - **Right Arrow** or **Up Arrow**: increase speed by 25 wpm.
     - **Left Arrow** or **Down Arrow**: decrease speed by 25 wpm.
@@ -43,7 +43,7 @@ python app.py
 
 ## Adding questions with ChatGPT
 
-FastReading can detect embedded multiple-choice questions when they use this format:
+RSVP Reading can detect embedded multiple-choice questions when they use this format:
 
 ```text
 ?([(Question text) 1: First answer, 2: Second answer, 3: Third answer] 2)?
