@@ -58,7 +58,7 @@ RSVP Reading can detect embedded multiple-choice questions when they use this fo
 
 The number after the closing bracket is the correct answer number. You can paste these question blocks directly into your imported text. RSVP hides the question blocks while reading, and the **Questions** tab makes questions available as you reach their position in the text.
 
-To generate useful questions with ChatGPT, append this prompt to the text you want to prepare:
+To generate useful questions with the AI of your choice, append this prompt to the text you want to prepare:
 
 ```text
 Create concise multiple-choice comprehension questions for this text. Insert each question directly after the relevant paragraph using exactly this format: ?([(Question text) 1: First answer, 2: Second answer, 3: Third answer, 4: Fourth answer] correct_number)?. Use English only. Make one answer clearly correct, make the distractors plausible, and set correct_number to the number of the correct answer. Do not change the original text except for inserting the question blocks.
