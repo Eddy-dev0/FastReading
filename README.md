@@ -2,9 +2,7 @@
 
 ## Browser version (GitHub Pages)
 
-The web version is in `docs/` and does not require installing Python or downloading the app. To publish it, open **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/docs`, then save. Once GitHub Pages reports a successful deployment, open https://eddy-dev0.github.io/FastReading/.
-
-The browser version preserves TXT/PDF import, editable protected text, letter-only highlights, RSVP with keyboard controls and fullscreen, sentence/image pauses, speed settings, and embedded questions. Files are processed locally in the browser. PDF support loads a pinned PDF.js version from jsDelivr; extraction and image support may differ from pypdf, especially for scanned PDFs, masks, and complex graphics. No OCR is included. Touch controls supplement the keyboard. The desktop version below remains available unchanged.
+The web version, open https://eddy-dev0.github.io/FastReading/.
 
 
 RSVP Reading is a small desktop app for importing `.txt` and `.pdf` files, reviewing the extracted text, and reading it with RSVP. The app is built with Tkinter and supports drag and drop, manual file selection, inline PDF images, text highlighting, RSVP playback, and embedded multiple-choice questions.
