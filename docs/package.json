@@ -1,0 +1,1 @@
+{"type":"module","scripts":{"test":"node core.test.mjs"}}

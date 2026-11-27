@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="RSVP reading with PDF and TXT import, adjustable speed and comprehension questions."><title>RSVP Reading · FastReading</title><link rel="stylesheet" href="./style.css"></head>
+<body><main id="app">
+<header><h1>RSVP Reading</h1><span>FastReading · Web</span></header>
+<nav aria-label="Sections" role="tablist">
+<button role="tab" data-tab="import" aria-selected="true">RSVP Reading Import</button><button role="tab" data-tab="rsvp" aria-selected="false">RSVP</button><button role="tab" data-tab="questions" aria-selected="false">Questions</button><button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+</nav>
+<section id="import" role="tabpanel">
+<div id="drop" class="drop"><strong>Drag &amp; Drop</strong><p>Drop files here · Supported: .txt and .pdf</p><button id="choose">Choose files</button><input id="files" type="file" accept=".txt,.pdf,text/plain,application/pdf" multiple hidden><small>Files are processed in your browser, not uploaded.</small></div>
+<div class="panel"><div class="toolbar"><h2>Inserted Text</h2><div class="tools"><button id="mark" hidden>Mark</button><select id="color" aria-label="Highlight color" hidden><option>Yellow</option><option>Green</option><option>Blue</option><option>Pink</option><option>Orange</option></select><button id="edit">EDIT</button></div></div><div id="editor" role="textbox" aria-label="Inserted Text" aria-multiline="true" aria-readonly="true" contenteditable="false" spellcheck="false"></div></div>
+<p id="status" role="status">Drop .txt or .pdf files into the field, or choose files manually.</p>
+</section>
+<section id="rsvp" role="tabpanel" hidden>
+<div id="reader"><div class="reader-top"><label id="sizewrap">Text size <input id="size" type="range" min="24" max="96" value="58"></label><span id="wpm">300 wpm</span><button id="full" aria-label="Toggle fullscreen">Fullscreen (F)</button></div>
+<div id="stage"><div class="guide"></div><div id="word" aria-label="Current word"><span id="before"></span><span id="pivot"></span><span id="after"></span></div><img id="readingImage" alt="Extracted PDF image" hidden></div>
+<div class="reader-bottom"><div id="seekwrap"><input id="seek" type="range" min="0" max="0" value="0" aria-label="Reading position"><span id="position"></span></div><div class="reader-controls"><button id="slower" aria-label="Decrease speed">−25</button><button id="play">Play</button><button id="faster" aria-label="Increase speed">+25</button><span id="hint">Space: play/pause · Arrows: speed · F: fullscreen</span></div></div></div>
+</section>
+<section id="questions" role="tabpanel" hidden><div class="panel"><div class="toolbar"><h2>Questions</h2><span id="score">Right answers: 0/0</span><label>Question order: <select id="order"><option>Chronological</option><option>Random</option></select></label></div><p id="qstatus"></p><h3 id="prompt"></h3><div id="answers"></div><p id="feedback" role="status"></p><div class="tools"><button id="prev">Previous</button><button id="check">Check answer</button><button id="next">Next</button><button id="overview">Question overview</button></div><div id="review" hidden></div></div></section>
+<section id="settings" role="tabpanel" hidden>
+<fieldset><legend>Pause</legend><p>Pause after ., ? or ! when the next non-space character is uppercase.</p><label>Sentence pause <select id="sentence"><option value="manual">Until Space is pressed</option><option value="1000">1 second</option><option value="2000">2 seconds</option><option value="5000">5 seconds</option><option value="10000">10 seconds</option></select></label></fieldset>
+<fieldset><legend>Image Pause</legend><p>Choose how long RSVP pauses on an imported PDF image.</p><label>Image pause <select id="imagepause"><option value="manual">Until Space is pressed</option><option value="1000">1 second</option><option value="5000" selected>5 seconds</option><option value="10000">10 seconds</option></select></label></fieldset>
+<fieldset><legend>Duration long words</legend><p>100% keeps normal speed; lower percentages display words longer.</p><label>From letters: <input id="minletters" type="number" min="1" max="40" value="8"></label><label>Long-word speed: <input id="longspeed" type="range" min="25" max="100" value="100"><output id="longlabel"></output></label></fieldset>
+<fieldset><legend>Duration numbers</legend><p>Slow down tokens that contain numbers.</p><label>Number speed: <input id="numspeed" type="range" min="25" max="100" value="100"><output id="numlabel"></output></label></fieldset>
+</section></main><noscript>FastReading needs JavaScript to run.</noscript><script type="module" src="./app.js"></script></body></html>
