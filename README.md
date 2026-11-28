@@ -51,9 +51,9 @@ python app.py
 Both desktop and browser versions have two independent checkboxes in Settings, off by default:
 
 - **Use Optimal Recognition Point (ORP):** highlights letter 1 for 1–3 letters, letter 2 for 4–5, letter 3 for 6–9, and letter 4 for 10 or more. When disabled, the original left-middle letter is used. Punctuation does not count as a letter; numeric-only tokens keep the original pivot.
-- **Split long words at hyphenation points:** from 12 letters by default (adjustable from 4 to 80), uses German or English hyphenation patterns to split once near the middle, if a valid break exists. German is the default language; choose English for English text. Each fragment is shown at the selected reading speed, with a red letter calculated independently. Original word positions, sentence pauses, and question indices are retained. The original text is not changed.
+- **Split long words at hyphenation points:** from 12 letters by default (adjustable from 4 to 80), uses German or English hyphenation patterns to split once near the middle, if a valid break exists. English is the default language; choose German for German text. Example: neuropsychophar- → macological (26 letters). Each fragment is shown at the selected reading speed, with a red letter calculated independently. Original word positions, sentence pauses, and question indices are retained. The original text is not changed.
 
-The desktop version uses Pyphen (run `pip install -r requirements.txt` again after updating). The browser downloads the selected hyphenation pattern library from jsDelivr only when hyphenation is enabled; it displays an error if loading fails. Settings are session-local.
+The desktop version uses Pyphen (run `pip install -r requirements.txt` again after updating). The browser loads the selected hyphenation pattern library from the repository itself only when hyphenation is enabled, without a third-party CDN dependency. Upstream license notices are in `docs/vendor/hyphen/LICENSES.txt`. Settings are session-local.
 
 ## Adding questions with ChatGPT
 

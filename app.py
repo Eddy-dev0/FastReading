@@ -117,7 +117,7 @@ class RSVPReadingApp:
         self.rsvp_use_orp = tk.BooleanVar(value=False)
         self.rsvp_hyphenation = tk.BooleanVar(value=False)
         self.rsvp_hyphen_min = tk.IntVar(value=DEFAULT_HYPHENATION_MIN_LENGTH)
-        self.rsvp_hyphen_language = tk.StringVar(value="German")
+        self.rsvp_hyphen_language = tk.StringVar(value="English")
         self.rsvp_fragment_index = 0
         self.rsvp_long_word_min_length = tk.IntVar(value=DEFAULT_LONG_WORD_MIN_LENGTH)
         self.rsvp_long_word_wpm_percent = tk.IntVar(value=DEFAULT_LONG_WORD_WPM_PERCENT)
@@ -576,7 +576,7 @@ class RSVPReadingApp:
         self.hyphen_min_spinbox.bind("<Return>", self.handle_hyphenation_changed)
         ttk.Label(reading_frame, text="Text language:").grid(row=3, column=0, sticky="w", padx=12, pady=6)
         self.hyphen_language_box = ttk.Combobox(reading_frame, textvariable=self.rsvp_hyphen_language,
-                                               values=("German", "English"), state="disabled")
+                                               values=("English", "German"), state="disabled")
         self.hyphen_language_box.grid(row=3, column=1, sticky="w", padx=12, pady=6)
         self.hyphen_language_box.bind("<<ComboboxSelected>>", self.handle_hyphenation_changed)
 

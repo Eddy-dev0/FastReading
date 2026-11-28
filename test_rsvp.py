@@ -14,6 +14,11 @@ class RSVPTests(unittest.TestCase):
                 self.assertEqual(RSVPReadingApp.get_rsvp_pivot_index("a" * length, True), expected)
         self.assertEqual(RSVPReadingApp.get_rsvp_pivot_index("„Äpfel!“", True), 2)
 
+    def test_english_example(self):
+        word = "neuropsychopharmacological"
+        self.assertEqual(len(word), 26)
+        self.assertEqual(split_rsvp_word(word, 12, "en_US"), ("neuropsychophar-", "macological"))
+
     def test_hyphenation(self):
         word = "Geschwindigkeitsbegrenzung"
         parts = split_rsvp_word(word, 12, "de_DE")

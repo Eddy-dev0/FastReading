@@ -12,3 +12,12 @@ assert.deepEqual(splitWord('Geschwindigkeitsbegrenzung',12,null),['Geschwindigke
 assert.deepEqual(splitWord('abc123def',4,fake),['abc123def']);
 assert.deepEqual(splitWord('unknownword',4,fake),['unknownword']);
 console.log('ORP and hyphenation assertions passed');
+
+import {hyphenateSync as hyphenateEn} from './vendor/hyphen/en-us.js';
+import {hyphenateSync as hyphenateDe} from './vendor/hyphen/de-1996.js';
+assert.equal('neuropsychopharmacological'.length,26);
+assert.deepEqual(splitWord('neuropsychopharmacological',12,hyphenateEn),["neuropsychophar-","macological"]);
+assert.deepEqual(splitWord('Geschwindigkeitsbegrenzung',12,hyphenateDe),['Geschwindig-','keitsbegrenzung']);
+assert.deepEqual(splitWord('“neuropsychopharmacological!”',12,hyphenateEn),["“neuropsychophar-","macological!”"]);
+assert.deepEqual(splitWord('neuropsychopharmacological',27,hyphenateEn),['neuropsychopharmacological']);
+console.log('Real English and German hyphenation patterns passed');
