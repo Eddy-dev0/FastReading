@@ -29,3 +29,6 @@ assert.equal(nextWordIndex(2,3),null);
 assert.equal(nextWordIndex(0,1),null);
 assert.equal(nextWordIndex(0,0),null);
 console.log('Playback stops at final word');
+
+assert.deepEqual(splitWord('Aufmerksamkeitsdefizit',12,hyphenateDe),["Aufmerksam-","keitsdefizit"]);
+assert.deepEqual(splitWord('Überraschungsbesuch',12,hyphenateDe),["Überra-","schungsbesuch"]);

@@ -2,7 +2,7 @@
 
 ## Browser version (GitHub Pages)
 
-The web version, open https://eddy-dev0.github.io/FastReading/.
+The web version, open https://eddy-dev0.github.io/RSVP-Reading/.
 
 
 RSVP Reading is a small desktop app for importing `.txt` and `.pdf` files, reviewing the extracted text, and reading it with RSVP. The app is built with Tkinter and supports drag and drop, manual file selection, inline PDF images, text highlighting, RSVP playback, and embedded multiple-choice questions.

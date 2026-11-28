@@ -19,7 +19,33 @@ $('mark').onclick=()=>{if(!selection||selection.collapsed||!editor.contains(sele
 let fragment=0, hyphenate=null, hyphenRequest=0;
 const hyphenLibraries=new Map();
 function fragments(t){return t.image?[t.word]:splitWord(t.word,Number($('hyphenmin').value)||12,$('hyphenation').checked?hyphenate:null)}
-async function changeHyphenation(){const request=++hyphenRequest, enabled=$('hyphenation').checked, lang=$('hyphenlang').value;$('hyphenmin').disabled=$('hyphenlang').disabled=!enabled;hyphenate=null;fragment=0;draw();$('hyphenstatus').textContent='';if(!enabled)return;$('hyphenstatus').textContent='Loading hyphenation patterns…';try{if(!hyphenLibraries.has(lang)){const url=lang==='de'?'./vendor/hyphen/de-1996.js':'./vendor/hyphen/en-us.js';hyphenLibraries.set(lang,import(url).then(m=>{if(typeof m.hyphenateSync!=='function')throw Error('Missing hyphenation function');return m.hyphenateSync}).catch(e=>{hyphenLibraries.delete(lang);throw e}))}const fn=await hyphenLibraries.get(lang);if(request!==hyphenRequest)return;hyphenate=fn;if(playing)pause();fragment=0;draw();$('hyphenstatus').textContent=''}catch(e){if(request!==hyphenRequest)return;$('hyphenation').checked=false;$('hyphenmin').disabled=$('hyphenlang').disabled=true;$('hyphenstatus').textContent='Could not load hyphenation patterns. Enable again to retry.'}}
+async function changeHyphenation(){
+  const request=++hyphenRequest, enabled=$('hyphenation').checked, lang=$('hyphenlang').value;
+  $('hyphenmin').disabled=$('hyphenlang').disabled=!enabled;
+  hyphenate=null;fragment=0;draw();$('hyphenstatus').textContent='';
+  if(!enabled)return;
+  $('hyphenstatus').textContent='Loading '+(lang==='de'?'German':'English')+' hyphenation patterns…';
+  try {
+    if(!hyphenLibraries.has(lang)){
+      const library=lang==='de'?import('./vendor/hyphen/de-v2/index.js'):import('./vendor/hyphen/en-us.js');
+      hyphenLibraries.set(lang,library.then(m=>{
+        if(typeof m.hyphenateSync!=='function')throw Error('Missing hyphenation function');
+        return m.hyphenateSync;
+      }).catch(e=>{hyphenLibraries.delete(lang);throw e}));
+    }
+    const fn=await hyphenLibraries.get(lang);
+    if(request!==hyphenRequest)return;
+    const probe=lang==='de'?'Geschwindigkeitsbegrenzung':'neuropsychopharmacological';
+    const result=fn(probe);
+    if(typeof result!=='string'||!result.includes('\u00ad')||result.replaceAll('\u00ad','')!==probe)throw Error('Invalid hyphenation pattern data');
+    hyphenate=fn;if(playing)pause();fragment=0;draw();$('hyphenstatus').textContent='';
+  } catch(e) {
+    if(request!==hyphenRequest)return;
+    hyphenLibraries.delete(lang);
+    console.error('Hyphenation loading failed:',lang,e);
+    $('hyphenstatus').textContent='Could not load '+(lang==='de'?'German':'English')+' hyphenation patterns: '+(e?.message||String(e))+'. Select another language or reload the page to retry.';
+  }
+}
 $('orp').onchange=draw;$('hyphenation').onchange=$('hyphenlang').onchange=changeHyphenation;$('hyphenmin').onchange=()=>{$('hyphenmin').value=Math.max(4,Math.min(80,Math.round(Number($('hyphenmin').value)||12)));fragment=0;draw()};
 let pdfPromise;
 async function pdfLibrary(){if(!pdfPromise)pdfPromise=import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs').then(lib=>{lib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs';return lib}).catch(e=>{pdfPromise=null;throw e});return pdfPromise}
