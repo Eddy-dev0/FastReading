@@ -21,3 +21,11 @@ assert.deepEqual(splitWord('Geschwindigkeitsbegrenzung',12,hyphenateDe),['Geschw
 assert.deepEqual(splitWord('“neuropsychopharmacological!”',12,hyphenateEn),["“neuropsychophar-","macological!”"]);
 assert.deepEqual(splitWord('neuropsychopharmacological',27,hyphenateEn),['neuropsychopharmacological']);
 console.log('Real English and German hyphenation patterns passed');
+
+import {nextWordIndex} from './core.js';
+assert.equal(nextWordIndex(0,3),1);
+assert.equal(nextWordIndex(1,3),2);
+assert.equal(nextWordIndex(2,3),null);
+assert.equal(nextWordIndex(0,1),null);
+assert.equal(nextWordIndex(0,0),null);
+console.log('Playback stops at final word');

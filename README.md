@@ -37,7 +37,7 @@ python app.py
 6. Choose a highlight color, select text, and click **Mark** to highlight only letters. Spaces, numbers, punctuation, line gaps, and other non-letter characters stay unmarked, so no large color blocks appear between words or lines. Select an already highlighted area and click **Mark** again to remove that highlight.
 7. Use the top tabs to switch between **RSVP Reading Import**, **RSVP**, **Questions**, and **Settings**.
 8. Open the **RSVP** tab to read the current imported text one word at a time on a black background. The red character is the pivot character; for words with an even number of letters, the pivot is rounded down to the left middle letter.
-9. Press **Space** to play or pause RSVP playback. When playback is paused, use the green seek bar to scrub through the current text and the top-left **Text size** slider to adjust the displayed word size.
+9. Press **Space** to play or pause RSVP playback. Playback stops automatically at the final word (or final hyphenated fragment) and keeps it visible. Press **Replay** in the browser or **Space** on desktop to explicitly start again; use the seek bar to resume from an earlier word. When playback is paused, use the green seek bar to scrub through the current text and the top-left **Text size** slider to adjust the displayed word size.
 10. Change the RSVP speed only with the keyboard:
     - **Right Arrow** or **Up Arrow**: increase speed by 25 wpm.
     - **Left Arrow** or **Down Arrow**: decrease speed by 25 wpm.

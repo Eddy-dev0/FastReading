@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="RSVP reading with PDF and TXT import, adjustable speed and comprehension questions."><title>RSVP Reading · FastReading</title><link rel="stylesheet" href="./style.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="RSVP reading with PDF and TXT import, adjustable speed and comprehension questions."><title>RSVP Reading</title><link rel="stylesheet" href="./style.css"></head>
 <body><main id="app">
-<header><h1>RSVP Reading</h1><span>FastReading · Web</span></header>
+<header><h1>RSVP Reading</h1><span>Web</span></header>
 <nav aria-label="Sections" role="tablist">
 <button role="tab" data-tab="import" aria-selected="true">RSVP Reading Import</button><button role="tab" data-tab="rsvp" aria-selected="false">RSVP</button><button role="tab" data-tab="questions" aria-selected="false">Questions</button><button role="tab" data-tab="settings" aria-selected="false">Settings</button>
 </nav>
@@ -23,4 +23,4 @@
 <fieldset><legend>Image Pause</legend><p>Choose how long RSVP pauses on an imported PDF image.</p><label>Image pause <select id="imagepause"><option value="manual">Until Space is pressed</option><option value="1000">1 second</option><option value="5000" selected>5 seconds</option><option value="10000">10 seconds</option></select></label></fieldset>
 <fieldset><legend>Duration long words</legend><p>100% keeps normal speed; lower percentages display words longer.</p><label>From letters: <input id="minletters" type="number" min="1" max="40" value="8"></label><label>Long-word speed: <input id="longspeed" type="range" min="25" max="100" value="100"><output id="longlabel"></output></label></fieldset>
 <fieldset><legend>Duration numbers</legend><p>Slow down tokens that contain numbers.</p><label>Number speed: <input id="numspeed" type="range" min="25" max="100" value="100"><output id="numlabel"></output></label></fieldset>
-</section></main><noscript>FastReading needs JavaScript to run.</noscript><script type="module" src="./app.js"></script></body></html>
+</section></main><noscript>RSVP Reading needs JavaScript to run.</noscript><script type="module" src="./app.js"></script></body></html>

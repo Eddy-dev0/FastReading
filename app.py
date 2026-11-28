@@ -183,6 +183,7 @@ class RSVPReadingApp:
         self.rsvp_words, self.rsvp_sentence_pause_flags = self.build_rsvp_tokens(RSVP_TEXT)
         self.rsvp_image_tokens = [None] * len(self.rsvp_words)
         self.rsvp_word_index = 0
+        self.rsvp_finished = False
         self.rsvp_after_id: str | None = None
         self.rsvp_is_paused = tk.BooleanVar(value=True)
         self.rsvp_progress = tk.IntVar(value=0)
@@ -1138,11 +1139,26 @@ class RSVPReadingApp:
             self.stop_rsvp_playback()
             self.start_rsvp_playback()
 
+    @staticmethod
+    def next_rsvp_word_index(index: int, count: int) -> int | None:
+        return index + 1 if index + 1 < count else None
+
+    def finish_rsvp_playback(self) -> None:
+        self.rsvp_finished = True
+        self.pause_rsvp_playback()
+        self.refresh_question_view()
+
     def toggle_rsvp_playback(self) -> None:
         if not self.is_rsvp_tab_active():
             self.pause_rsvp_playback()
             return
         if self.rsvp_after_id is None:
+            if self.rsvp_finished:
+                self.rsvp_finished = False
+                self.rsvp_word_index = 0
+                self.rsvp_fragment_index = 0
+                self.draw_rsvp_view()
+                self.refresh_question_view()
             if self.rsvp_is_sentence_pause or self.rsvp_is_image_pause:
                 self.advance_rsvp_word_after_pause()
                 return
@@ -1184,6 +1200,7 @@ class RSVPReadingApp:
         next_index = int(float(value))
         if next_index != self.rsvp_word_index:
             self.rsvp_fragment_index = 0
+            self.rsvp_finished = False
         self.rsvp_word_index = next_index
         self.draw_rsvp_view()
 
@@ -1210,12 +1227,16 @@ class RSVPReadingApp:
         if not self.is_rsvp_tab_active():
             self.pause_rsvp_playback()
             return
+        next_index = self.next_rsvp_word_index(self.rsvp_word_index, len(self.rsvp_words))
+        if next_index is None:
+            self.finish_rsvp_playback()
+            return
         self.rsvp_is_sentence_pause = False
         self.rsvp_is_image_pause = False
         self.rsvp_is_paused.set(False)
         self.hide_rsvp_progress_bar()
         self.rsvp_fragment_index = 0
-        self.rsvp_word_index = (self.rsvp_word_index + 1) % max(len(self.rsvp_words), 1)
+        self.rsvp_word_index = next_index
         self.rsvp_progress.set(self.rsvp_word_index)
         self.draw_rsvp_view()
         self.refresh_question_view()
@@ -1234,6 +1255,9 @@ class RSVPReadingApp:
     def start_rsvp_image_pause(self) -> None:
         pause_mode = self.rsvp_image_pause_mode.get()
         if pause_mode == RSVP_MANUAL_IMAGE_PAUSE:
+            if self.next_rsvp_word_index(self.rsvp_word_index, len(self.rsvp_words)) is None:
+                self.finish_rsvp_playback()
+                return
             self.rsvp_is_image_pause = True
             self.rsvp_is_paused.set(True)
             self.show_rsvp_progress_bar()
@@ -1245,6 +1269,9 @@ class RSVPReadingApp:
     def start_rsvp_sentence_pause(self) -> None:
         pause_mode = self.rsvp_sentence_pause_mode.get()
         if pause_mode == RSVP_MANUAL_SENTENCE_PAUSE:
+            if self.next_rsvp_word_index(self.rsvp_word_index, len(self.rsvp_words)) is None:
+                self.finish_rsvp_playback()
+                return
             self.rsvp_is_sentence_pause = True
             self.rsvp_is_paused.set(True)
             self.show_rsvp_progress_bar()
@@ -1430,6 +1457,7 @@ class RSVPReadingApp:
             self.rsvp_words, self.rsvp_sentence_pause_flags = self.build_rsvp_tokens(imported_text or RSVP_TEXT)
             self.rsvp_image_tokens = [None] * len(self.rsvp_words)
         self.reset_question_score()
+        self.rsvp_finished = False
         self.rsvp_fragment_index = 0
         self.rsvp_word_index = min(self.rsvp_word_index, max(len(self.rsvp_words) - 1, 0))
         self.rsvp_progress_bar.configure(to=max(len(self.rsvp_words) - 1, 0))

@@ -4,6 +4,13 @@ from app import RSVPReadingApp, split_rsvp_word
 
 
 class RSVPTests(unittest.TestCase):
+    def test_end_of_playback(self):
+        self.assertEqual(RSVPReadingApp.next_rsvp_word_index(0, 3), 1)
+        self.assertEqual(RSVPReadingApp.next_rsvp_word_index(1, 3), 2)
+        self.assertIsNone(RSVPReadingApp.next_rsvp_word_index(2, 3))
+        self.assertIsNone(RSVPReadingApp.next_rsvp_word_index(0, 1))
+        self.assertIsNone(RSVPReadingApp.next_rsvp_word_index(0, 0))
+
     def test_middle_unchanged(self):
         self.assertEqual(RSVPReadingApp.get_rsvp_pivot_index("Test"), 1)
         self.assertEqual(RSVPReadingApp.get_rsvp_pivot_index("1234", True), 1)
