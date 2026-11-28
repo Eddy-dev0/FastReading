@@ -1,6 +1,7 @@
 """Tkinter application for importing text and PDF files into a reading buffer."""
 
 from dataclasses import dataclass
+from functools import lru_cache
 import random
 from io import BytesIO
 from pathlib import Path
@@ -8,6 +9,7 @@ import re
 import tkinter as tk
 from tkinter import filedialog, font as tkfont, messagebox, ttk
 
+import pyphen
 from PIL import Image, ImageTk
 from pypdf import PdfReader
 from tkinterdnd2 import DND_FILES, TkinterDnD
@@ -40,12 +42,36 @@ RSVP_IMAGE_PAUSE_DURATIONS_MS = {
 RSVP_MANUAL_IMAGE_PAUSE = "Until Space is pressed"
 RSVP_IMAGE_TOKEN = "[IMAGE]"
 DEFAULT_LONG_WORD_MIN_LENGTH = 8
+DEFAULT_HYPHENATION_MIN_LENGTH = 12
 DEFAULT_LONG_WORD_WPM_PERCENT = 100
 MIN_LONG_WORD_WPM_PERCENT = 25
 MAX_LONG_WORD_WPM_PERCENT = 100
 DEFAULT_NUMBER_WPM_PERCENT = 100
 MIN_NUMBER_WPM_PERCENT = 25
 MAX_NUMBER_WPM_PERCENT = 100
+
+@lru_cache(maxsize=2)
+def hyphenator(language: str) -> pyphen.Pyphen:
+    return pyphen.Pyphen(lang=language)
+
+
+@lru_cache(maxsize=4096)
+def split_rsvp_word(word: str, min_length: int, language: str) -> tuple[str, ...]:
+    """Split once at the valid hyphenation point nearest the middle."""
+    letters = [i for i, char in enumerate(word) if char.isalpha()]
+    if len(letters) < min_length:
+        return (word,)
+    start, end = letters[0], letters[-1] + 1
+    core = word[start:end]
+    if not core.isalpha() or any(char.isnumeric() for char in word):
+        return (word,)
+    points = [p for p in hyphenator(language).positions(core) if 2 <= p <= len(core) - 2]
+    if not points:
+        return (word,)
+    point = min(points, key=lambda p: (abs(len(core) - 2 * p), p))
+    cut = start + point
+    return (word[:cut] + "-", word[cut:])
+
 
 @dataclass
 class Question:
@@ -88,6 +114,11 @@ class RSVPReadingApp:
         self.rsvp_image_pause_mode = tk.StringVar(value="5 seconds")
         self.rsvp_wpm = tk.IntVar(value=DEFAULT_RSVP_WPM)
         self.rsvp_text_size = tk.IntVar(value=DEFAULT_RSVP_TEXT_SIZE)
+        self.rsvp_use_orp = tk.BooleanVar(value=False)
+        self.rsvp_hyphenation = tk.BooleanVar(value=False)
+        self.rsvp_hyphen_min = tk.IntVar(value=DEFAULT_HYPHENATION_MIN_LENGTH)
+        self.rsvp_hyphen_language = tk.StringVar(value="German")
+        self.rsvp_fragment_index = 0
         self.rsvp_long_word_min_length = tk.IntVar(value=DEFAULT_LONG_WORD_MIN_LENGTH)
         self.rsvp_long_word_wpm_percent = tk.IntVar(value=DEFAULT_LONG_WORD_WPM_PERCENT)
         self.rsvp_long_word_wpm_label = tk.StringVar(value=self.format_long_word_wpm_label())
@@ -514,11 +545,43 @@ class RSVPReadingApp:
 
     def build_settings_tab(self, parent: ttk.Frame) -> None:
         parent.columnconfigure(0, weight=1)
-        for row in range(4):
-            parent.rowconfigure(row, weight=1, uniform="settings_rows")
+        parent.rowconfigure(0, weight=1)
+        canvas = tk.Canvas(parent, highlightthickness=0)
+        scrollbar = ttk.Scrollbar(parent, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.grid(row=0, column=0, sticky="nsew")
+        scrollbar.grid(row=0, column=1, sticky="ns")
+        content = ttk.Frame(canvas)
+        window = canvas.create_window((0, 0), window=content, anchor="nw")
+        content.bind("<Configure>", lambda event: canvas.configure(scrollregion=canvas.bbox("all")))
+        canvas.bind("<Configure>", lambda event: canvas.itemconfigure(window, width=event.width))
+        parent = content
+        parent.columnconfigure(0, weight=1)
+
+        reading_frame = ttk.LabelFrame(parent, text="Red letter and hyphenation")
+        reading_frame.grid(row=0, column=0, sticky="ew")
+        reading_frame.columnconfigure(1, weight=1)
+        ttk.Checkbutton(reading_frame, text="Use Optimal Recognition Point (ORP)",
+                        variable=self.rsvp_use_orp, command=self.draw_rsvp_view).grid(
+                            row=0, column=0, columnspan=2, sticky="w", padx=12, pady=6)
+        ttk.Checkbutton(reading_frame, text="Split long words at hyphenation points",
+                        variable=self.rsvp_hyphenation, command=self.handle_hyphenation_changed).grid(
+                            row=1, column=0, columnspan=2, sticky="w", padx=12, pady=6)
+        ttk.Label(reading_frame, text="From letters:").grid(row=2, column=0, sticky="w", padx=12, pady=6)
+        self.hyphen_min_spinbox = ttk.Spinbox(reading_frame, from_=4, to=80, width=6,
+                                             textvariable=self.rsvp_hyphen_min, state="disabled",
+                                             command=self.handle_hyphenation_changed)
+        self.hyphen_min_spinbox.grid(row=2, column=1, sticky="w", padx=12, pady=6)
+        self.hyphen_min_spinbox.bind("<FocusOut>", self.handle_hyphenation_changed)
+        self.hyphen_min_spinbox.bind("<Return>", self.handle_hyphenation_changed)
+        ttk.Label(reading_frame, text="Text language:").grid(row=3, column=0, sticky="w", padx=12, pady=6)
+        self.hyphen_language_box = ttk.Combobox(reading_frame, textvariable=self.rsvp_hyphen_language,
+                                               values=("German", "English"), state="disabled")
+        self.hyphen_language_box.grid(row=3, column=1, sticky="w", padx=12, pady=6)
+        self.hyphen_language_box.bind("<<ComboboxSelected>>", self.handle_hyphenation_changed)
 
         pause_frame = ttk.LabelFrame(parent, text="Pause")
-        pause_frame.grid(row=0, column=0, sticky="nsew")
+        pause_frame.grid(row=1, column=0, sticky="nsew", pady=(18, 0))
         pause_frame.columnconfigure(0, weight=1)
 
         description = ttk.Label(
@@ -545,7 +608,7 @@ class RSVPReadingApp:
             ).grid(row=row, column=0, sticky="w", padx=18, pady=5)
 
         image_pause_frame = ttk.LabelFrame(parent, text="Image Pause")
-        image_pause_frame.grid(row=1, column=0, sticky="nsew", pady=(18, 0))
+        image_pause_frame.grid(row=2, column=0, sticky="nsew", pady=(18, 0))
         image_pause_frame.columnconfigure(0, weight=1)
 
         image_pause_description = ttk.Label(
@@ -571,7 +634,7 @@ class RSVPReadingApp:
             ).grid(row=row, column=0, sticky="w", padx=18, pady=5)
 
         long_word_frame = ttk.LabelFrame(parent, text="Duration long words")
-        long_word_frame.grid(row=2, column=0, sticky="nsew", pady=(18, 0))
+        long_word_frame.grid(row=3, column=0, sticky="nsew", pady=(18, 0))
         long_word_frame.columnconfigure(1, weight=1)
 
         long_word_description = ttk.Label(
@@ -618,7 +681,7 @@ class RSVPReadingApp:
         )
 
         number_frame = ttk.LabelFrame(parent, text="Duration numbers")
-        number_frame.grid(row=3, column=0, sticky="nsew", pady=(18, 0))
+        number_frame.grid(row=4, column=0, sticky="nsew", pady=(18, 0))
         number_frame.columnconfigure(1, weight=1)
 
         number_description = ttk.Label(
@@ -858,8 +921,9 @@ class RSVPReadingApp:
             canvas.create_image(guide_x, guide_y, image=image, anchor="center")
             return
 
-        word = self.rsvp_words[current_index]
-        pivot = self.get_rsvp_pivot_index(word)
+        fragments = self.get_rsvp_fragments()
+        word = fragments[min(self.rsvp_fragment_index, len(fragments) - 1)]
+        pivot = self.get_rsvp_pivot_index(word, self.rsvp_use_orp.get())
         before = word[:pivot]
         pivot_char = word[pivot : pivot + 1]
         after = word[pivot + 1 :]
@@ -927,14 +991,43 @@ class RSVPReadingApp:
         return canvas_height / 2
 
     @staticmethod
-    def get_rsvp_pivot_index(word: str) -> int:
+    def get_rsvp_pivot_index(word: str, use_orp: bool = False) -> int:
         letters = [index for index, character in enumerate(word) if character.isalpha()]
         if letters:
-            return letters[(len(letters) - 1) // 2]
+            n = len(letters)
+            if use_orp:
+                offset = 0 if n <= 3 else 1 if n <= 5 else 2 if n <= 9 else 3
+                return letters[offset]
+            return letters[(n - 1) // 2]
         digits = [index for index, character in enumerate(word) if character.isdigit()]
         if digits:
             return digits[(len(digits) - 1) // 2]
         return 0
+
+    def get_rsvp_fragments(self) -> tuple[str, ...]:
+        if not self.rsvp_words:
+            return ("",)
+        word = self.rsvp_words[self.rsvp_word_index % len(self.rsvp_words)]
+        if not self.rsvp_hyphenation.get() or self.should_pause_for_current_rsvp_image():
+            return (word,)
+        try:
+            minimum = max(4, min(80, self.rsvp_hyphen_min.get()))
+        except (tk.TclError, ValueError):
+            minimum = DEFAULT_HYPHENATION_MIN_LENGTH
+        language = "de_DE" if self.rsvp_hyphen_language.get() == "German" else "en_US"
+        return split_rsvp_word(word, minimum, language)
+
+    def handle_hyphenation_changed(self, event: tk.Event | None = None) -> None:
+        try:
+            minimum = self.rsvp_hyphen_min.get()
+        except (tk.TclError, ValueError):
+            minimum = DEFAULT_HYPHENATION_MIN_LENGTH
+        self.rsvp_hyphen_min.set(max(4, min(80, minimum)))
+        enabled = self.rsvp_hyphenation.get()
+        self.hyphen_min_spinbox.configure(state="normal" if enabled else "disabled")
+        self.hyphen_language_box.configure(state="readonly" if enabled else "disabled")
+        self.rsvp_fragment_index = 0
+        self.draw_rsvp_view()
 
     def start_rsvp_playback(self) -> None:
         if not self.is_rsvp_tab_active():
@@ -1088,7 +1181,10 @@ class RSVPReadingApp:
     def seek_rsvp_word(self, value: str) -> None:
         if not self.rsvp_is_paused.get():
             return
-        self.rsvp_word_index = int(float(value))
+        next_index = int(float(value))
+        if next_index != self.rsvp_word_index:
+            self.rsvp_fragment_index = 0
+        self.rsvp_word_index = next_index
         self.draw_rsvp_view()
 
     def advance_rsvp_word(self) -> None:
@@ -1098,6 +1194,11 @@ class RSVPReadingApp:
             return
         if self.should_pause_for_current_rsvp_image():
             self.start_rsvp_image_pause()
+            return
+        if self.rsvp_fragment_index + 1 < len(self.get_rsvp_fragments()):
+            self.rsvp_fragment_index += 1
+            self.draw_rsvp_view()
+            self.start_rsvp_playback()
             return
         if self.should_pause_after_current_rsvp_word():
             self.start_rsvp_sentence_pause()
@@ -1113,6 +1214,7 @@ class RSVPReadingApp:
         self.rsvp_is_image_pause = False
         self.rsvp_is_paused.set(False)
         self.hide_rsvp_progress_bar()
+        self.rsvp_fragment_index = 0
         self.rsvp_word_index = (self.rsvp_word_index + 1) % max(len(self.rsvp_words), 1)
         self.rsvp_progress.set(self.rsvp_word_index)
         self.draw_rsvp_view()
@@ -1328,6 +1430,7 @@ class RSVPReadingApp:
             self.rsvp_words, self.rsvp_sentence_pause_flags = self.build_rsvp_tokens(imported_text or RSVP_TEXT)
             self.rsvp_image_tokens = [None] * len(self.rsvp_words)
         self.reset_question_score()
+        self.rsvp_fragment_index = 0
         self.rsvp_word_index = min(self.rsvp_word_index, max(len(self.rsvp_words) - 1, 0))
         self.rsvp_progress_bar.configure(to=max(len(self.rsvp_words) - 1, 0))
         self.rsvp_progress.set(self.rsvp_word_index)

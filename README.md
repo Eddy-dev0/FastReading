@@ -43,8 +43,17 @@ python app.py
     - **Left Arrow** or **Down Arrow**: decrease speed by 25 wpm.
 11. Press **F** while the RSVP tab is active to enter fullscreen mode. Press **Escape** to leave fullscreen mode.
 12. Imported PDF images are displayed inline in the inserted-text box when they can be extracted from the PDF. RSVP can also pause on imported images.
-13. Open **Settings** to configure sentence-ending pauses, image pauses, long-word speed, and number speed.
+13. Open **Settings** to configure sentence-ending pauses, image pauses, long-word speed, number speed, ORP highlighting, and optional hyphenation.
 14. Click **DONE** to return to protected view mode after editing.
+
+## Red letter and hyphenation
+
+Both desktop and browser versions have two independent checkboxes in Settings, off by default:
+
+- **Use Optimal Recognition Point (ORP):** highlights letter 1 for 1–3 letters, letter 2 for 4–5, letter 3 for 6–9, and letter 4 for 10 or more. When disabled, the original left-middle letter is used. Punctuation does not count as a letter; numeric-only tokens keep the original pivot.
+- **Split long words at hyphenation points:** from 12 letters by default (adjustable from 4 to 80), uses German or English hyphenation patterns to split once near the middle, if a valid break exists. German is the default language; choose English for English text. Each fragment is shown at the selected reading speed, with a red letter calculated independently. Original word positions, sentence pauses, and question indices are retained. The original text is not changed.
+
+The desktop version uses Pyphen (run `pip install -r requirements.txt` again after updating). The browser downloads the selected hyphenation pattern library from jsDelivr only when hyphenation is enabled; it displays an error if loading fails. Settings are session-local.
 
 ## Adding questions with ChatGPT
 
